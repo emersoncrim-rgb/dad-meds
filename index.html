@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Gordon's Heart Medications</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#ffffff; --ink:#1a2733; --ink-soft:#51606e;
+    --brand:#0e6e5c; --brand-soft:#e2f2ee;
+    --good:#1a7f37; --good-bg:#e7f5ec;
+    --warn:#8a5300; --warn-bg:#fdf1dc; --warn-line:#e9b949;
+    --danger:#b42318; --danger-bg:#fdecea;
+    --line:#dfe5ea; --shadow:0 1px 3px rgba(16,34,51,.10);
+    --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{font-size:19px;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    line-height:1.45; padding-bottom:96px;
+  }
+  header.app{
+    background:var(--brand); color:#fff; padding:18px 16px 14px;
+    position:sticky; top:0; z-index:20; box-shadow:var(--shadow);
+  }
+  header.app h1{margin:0; font-size:1.15rem; font-weight:700;}
+  header.app .sub{font-size:.9rem; opacity:.92; margin-top:2px;}
+  main{max-width:640px; margin:0 auto; padding:14px 12px 8px;}
+
+  /* Banners */
+  .banner{border-radius:var(--radius); padding:14px 16px; margin-bottom:14px; font-size:1rem; box-shadow:var(--shadow);}
+  .banner.good{background:var(--good-bg); color:var(--good); border:1.5px solid #bfe3cb; font-weight:600;}
+  .banner.warn{background:var(--warn-bg); color:var(--warn); border:1.5px solid var(--warn-line);}
+  .banner.warn b{display:block; font-size:1.05rem; margin-bottom:4px;}
+  .banner.warn ul{margin:6px 0 0; padding-left:22px;}
+  .banner.warn li{margin:2px 0; font-weight:600;}
+  .banner.danger{background:var(--danger-bg); color:var(--danger); border:1.5px solid #f1b0aa;}
+
+  /* Time sections */
+  .timeblock{margin-bottom:20px;}
+  .timeblock h2{
+    font-size:1rem; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--ink-soft); margin:0 0 8px 4px; display:flex; align-items:center; gap:8px;
+  }
+  .timeblock h2 .now{
+    background:var(--brand); color:#fff; font-size:.72rem; padding:2px 10px;
+    border-radius:999px; letter-spacing:.02em;
+  }
+  .med{
+    background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); margin-bottom:10px; overflow:hidden;
+  }
+  .med button.take{
+    display:flex; width:100%; align-items:center; gap:14px; padding:16px;
+    background:none; border:0; text-align:left; cursor:pointer; font:inherit; color:inherit;
+    min-height:76px;
+  }
+  .med .box{
+    flex:0 0 auto; width:44px; height:44px; border-radius:12px;
+    border:2.5px solid #b9c3cc; display:flex; align-items:center; justify-content:center;
+    font-size:26px; color:#fff; background:#fff; transition:all .15s;
+  }
+  .med.taken{background:var(--good-bg); border-color:#bfe3cb;}
+  .med.taken .box{background:var(--good); border-color:var(--good);}
+  .med .info{flex:1; min-width:0;}
+  .med .name{font-weight:700; font-size:1.08rem;}
+  .med .name small{font-weight:600; color:var(--ink-soft);}
+  .med .dose{color:var(--ink-soft); font-size:.95rem; margin-top:1px;}
+  .med .note{color:var(--brand); font-size:.88rem; font-weight:600; margin-top:2px;}
+  .med.taken .name, .med.taken .dose{color:var(--good);}
+  .med.taken .dose{font-weight:600;}
+
+  /* PRN */
+  .prn{background:var(--card); border:1.5px dashed #c3ccd4; border-radius:var(--radius); padding:14px 16px; margin-bottom:10px;}
+  .prn .name{font-weight:700; font-size:1.05rem;}
+  .prn .why{color:var(--ink-soft); font-size:.92rem; margin:2px 0 10px;}
+  .prn .row{display:flex; align-items:center; gap:12px;}
+  .prn button{
+    background:var(--brand); color:#fff; border:0; border-radius:12px;
+    font:inherit; font-weight:700; font-size:1rem; padding:12px 18px; min-height:52px; cursor:pointer;
+  }
+  .prn .count{font-size:.95rem; color:var(--ink-soft); font-weight:600;}
+
+  /* Side effects */
+  .sympt{
+    display:block; width:100%; background:var(--card); border:1.5px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow); padding:15px 16px; margin-bottom:9px;
+    font:inherit; font-size:1.05rem; font-weight:600; text-align:left; cursor:pointer; color:var(--ink);
+    min-height:58px;
+  }
+  .sympt:active{background:var(--brand-soft);}
+  .sev-wrap h3{font-size:1.1rem; margin:4px 4px 10px;}
+  .sev{
+    display:block; width:100%; border-radius:var(--radius); padding:16px; margin-bottom:10px;
+    font:inherit; font-size:1.05rem; font-weight:700; text-align:left; cursor:pointer; border:2px solid transparent;
+    min-height:62px;
+  }
+  .sev small{display:block; font-weight:500; font-size:.9rem; margin-top:2px;}
+  .sev.mild{background:#eef6ef; color:#22633a; border-color:#cde5d2;}
+  .sev.mod{background:var(--warn-bg); color:var(--warn); border-color:var(--warn-line);}
+  .sev.severe{background:var(--danger-bg); color:var(--danger); border-color:#f1b0aa;}
+  .result{background:var(--card); border-radius:var(--radius); border:1.5px solid var(--line); box-shadow:var(--shadow); padding:18px; margin-bottom:14px;}
+  .result h3{margin:0 0 6px; font-size:1.15rem;}
+  .result .advice{border-radius:12px; padding:12px 14px; margin:10px 0; font-weight:600;}
+  .result .advice.mild{background:var(--good-bg); color:#22633a;}
+  .result .advice.mod{background:var(--warn-bg); color:var(--warn);}
+  .result .advice.severe{background:var(--danger-bg); color:var(--danger);}
+  .result ul{margin:8px 0 0; padding-left:2px; list-style:none;}
+  .result li{padding:10px 12px; background:var(--bg); border-radius:12px; margin-bottom:8px;}
+  .result li b{display:block;}
+  .result li span{color:var(--ink-soft); font-size:.92rem;}
+  .backbtn{
+    background:none; border:0; color:var(--brand); font:inherit; font-weight:700; font-size:1rem;
+    padding:8px 4px 14px; cursor:pointer;
+  }
+
+  /* Details */
+  details.medinfo{
+    background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); margin-bottom:10px; padding:0 16px;
+  }
+  details.medinfo summary{
+    list-style:none; cursor:pointer; padding:16px 0; display:flex; align-items:center; gap:10px;
+    font-weight:700; font-size:1.06rem; min-height:64px;
+  }
+  details.medinfo summary::-webkit-details-marker{display:none;}
+  details.medinfo summary .chev{margin-left:auto; color:var(--ink-soft); transition:transform .15s; flex:0 0 auto;}
+  details.medinfo[open] summary .chev{transform:rotate(90deg);}
+  details.medinfo summary .sums{font-weight:500; color:var(--ink-soft); font-size:.88rem; display:block;}
+  .medbody{padding:0 0 16px; border-top:1px solid var(--line);}
+  .medbody h4{margin:14px 0 4px; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--brand);}
+  .medbody p{margin:0; font-size:.98rem;}
+  .medbody .flag{background:var(--danger-bg); color:var(--danger); border-radius:10px; padding:10px 12px; font-size:.95rem; margin-top:6px;}
+  .pill-note{background:var(--brand-soft); color:var(--brand); font-weight:600; border-radius:10px; padding:10px 12px; font-size:.95rem; margin-top:6px;}
+  .finished-h{font-size:1rem; color:var(--ink-soft); margin:22px 4px 8px; text-transform:uppercase; letter-spacing:.04em;}
+  .finished{opacity:.75;}
+
+  .disclaimer{font-size:.8rem; color:var(--ink-soft); text-align:center; padding:18px 20px 6px;}
+
+  /* Bottom nav */
+  nav{
+    position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1.5px solid var(--line);
+    display:flex; z-index:30; padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav button{
+    flex:1; background:none; border:0; font:inherit; padding:10px 4px 12px; cursor:pointer;
+    color:var(--ink-soft); font-size:.82rem; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:3px;
+    min-height:68px;
+  }
+  nav button svg{width:26px; height:26px;}
+  nav button.active{color:var(--brand);}
+  .screen{display:none;} .screen.active{display:block;}
+  .allday-note{color:var(--ink-soft); font-size:.95rem; margin:4px 4px 14px;}
+</style>
+</head>
+<body>
+<header class="app">
+  <h1 id="hdrTitle">Gordon's Heart Medications</h1>
+  <div class="sub" id="hdrDate"></div>
+</header>
+
+<main>
+  <!-- TODAY -->
+  <section id="screen-today" class="screen active">
+    <div id="banner"></div>
+    <div id="schedule"></div>
+    <div id="prnArea"></div>
+    <p class="disclaimer">Based on the Kaiser discharge instructions printed July 19, 2026.<br>
+    Always follow the care team's directions — this app is a helper, not medical advice.</p>
+  </section>
+
+  <!-- SIDE EFFECTS -->
+  <section id="screen-side" class="screen">
+    <div class="banner danger" style="font-weight:600;">
+      Call 911 right away for: chest pain or pressure, trouble breathing,
+      fainting, or swelling of the face, lips, or tongue.
+    </div>
+    <div id="sideArea"></div>
+  </section>
+
+  <!-- MY MEDS -->
+  <section id="screen-meds" class="screen">
+    <p class="allday-note">Tap any medication to see why Gordon takes it, how to take it, and what to watch for.</p>
+    <div id="medsArea"></div>
+  </section>
+</main>
+
+<nav>
+  <button id="nav-today" class="active" onclick="showScreen('today')" aria-label="Today's checklist">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
+    Today
+  </button>
+  <button id="nav-side" onclick="showScreen('side')" aria-label="Side effect checker">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    Side Effects
+  </button>
+  <button id="nav-meds" onclick="showScreen('meds')" aria-label="Medication details">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7z"/><path d="m7 6.5 7 7"/></svg>
+    My Meds
+  </button>
+</nav>
+
+<script>
+"use strict";
+/* ============ DATES & CONSTANTS ============ */
+var DAY1 = "2026-07-20"; // Day 1 at home (amiodarone taper day 1, aspirin/losartan/rosuvastatin start)
+
+function dateFromKey(k){ var p=k.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function keyFromDate(d){
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function daysSinceDay1(dateKey){
+  var ms = dateFromKey(dateKey) - dateFromKey(DAY1);
+  return Math.round(ms/86400000) + 1; // Jul 20 => 1
+}
+function prettyDate(d){
+  return d.toLocaleDateString("en-US",{weekday:"long", month:"long", day:"numeric"});
+}
+
+/* Time windows: [startHour, missedAfterHour) */
+var WINDOWS = [
+  {id:"morning", label:"Morning", hint:"around 8 AM", start:8,  missedAfter:12},
+  {id:"noon",    label:"Around Noon", hint:"around 12 PM", start:12, missedAfter:16},
+  {id:"evening", label:"Evening", hint:"around 5 PM", start:17, missedAfter:21},
+  {id:"bedtime", label:"Bedtime", hint:"around 9 PM", start:21, missedAfter:24}
+];
+
+/* ============ MEDICATION DATA ============ */
+/* doses(dayN) returns {windowId: tabletCount} or null when not scheduled that day. */
+var MEDS = [
+  {
+    id:"amio", name:"Amiodarone", brand:"Pacerone", strength:"200 mg tablet",
+    purpose:"Keeps the heart in a normal rhythm",
+    doses:function(n){
+      if(n>=1 && n<=7)  return {morning:2, evening:2};
+      if(n>=8 && n<=14) return {morning:1, evening:1};
+      if(n>=15&& n<=28) return {morning:1};
+      return null;
+    },
+    phase:function(n){
+      if(n<1) return "";
+      if(n<=7)  return "Step 1 of 3 · Day "+n+" of 7 — 2 tablets morning + 2 evening";
+      if(n<=14) return "Step 2 of 3 · Day "+(n-7)+" of 7 — 1 tablet morning + 1 evening";
+      if(n<=28) return "Final step · Day "+(n-14)+" of 14 — 1 tablet each morning";
+      return "";
+    },
+    endDay:28, endNote:"Taper finished Aug 16 — do not restart unless the doctor says so.",
+    details:{
+      why:"After bypass surgery the heart can slip into a fast, irregular rhythm (atrial fibrillation). Amiodarone steadies the rhythm during the healing weeks. The dose steps down on a set schedule and stops after about 4 weeks.",
+      how:"Take at the same times each day, with or without food. NO grapefruit or grapefruit juice — it raises the drug level in the blood. If a dose is missed, skip it and take the next one on time (never double up).",
+      duration:"July 20 – Aug 16: dose steps down each week. Stops after Aug 16.",
+      common:"Nausea, constipation, tiredness, dizziness, headache.",
+      callDoc:"New shortness of breath or cough, vision changes, very slow or very fast heartbeat, fainting, skin turning blue-gray, yellow skin or eyes."
+    }
+  },
+  {
+    id:"tyl", name:"Acetaminophen", brand:"Tylenol", strength:"325 mg tablets",
+    purpose:"Pain relief for the incision",
+    doses:function(n){
+      if(n<=7) return {morning:3, evening:3, bedtime:3};
+      return null; // becomes as-needed
+    },
+    prnAfterDay:7,
+    prn:{why:"For pain — 3 tablets (975 mg) per dose.", limit:"No more than 3 doses (9 tablets) in 24 hours. Avoid other products that contain acetaminophen.", maxPerDay:3, tabsPerDose:3},
+    details:{
+      why:"Controls surgical pain without increasing bleeding risk the way ibuprofen or naproxen would. Scheduled 3 times a day for the first week, then only as needed.",
+      how:"3 tablets (975 mg) per dose with a full glass of water. Never more than 3 doses in 24 hours. Do not take extra Tylenol, NyQuil, or other combination products on top of it.",
+      duration:"Scheduled through July 26, then as needed for pain.",
+      common:"Very few at this dose.",
+      callDoc:"Yellow skin or eyes, dark urine, pain not controlled by the scheduled doses."
+    }
+  },
+  {
+    id:"vitc", name:"Vitamin C", brand:"Ascorbic Acid", strength:"500 mg tablet",
+    purpose:"Healing support after surgery",
+    doses:function(n){ if(n<=41) return {morning:1}; return null; },
+    endDay:41, endNote:"6-week course finished — can stop unless the doctor says otherwise.",
+    details:{
+      why:"Supports wound healing and recovery after heart surgery; it also helps the body absorb the iron supplement.",
+      how:"1 tablet every morning, with or without food.",
+      duration:"6 weeks (through the end of August).",
+      common:"Occasional upset stomach.",
+      callDoc:"Rarely causes problems at this dose."
+    }
+  },
+  {
+    id:"asa", name:"Aspirin", brand:"Ecotrin, low strength", strength:"81 mg enteric-coated tablet",
+    purpose:"Blood thinner — keeps the new grafts open",
+    doses:function(n){ if(n>=1) return {morning:1}; return null; },
+    details:{
+      why:"Stops platelets from clumping, protecting the new bypass grafts from clotting. This one is usually lifelong — one of the most important pills he takes.",
+      how:"1 tablet every morning with food or milk. Swallow whole — do not crush or chew the coated tablet. Do not take ibuprofen (Advil), naproxen (Aleve), or other NSAIDs without asking the doctor.",
+      duration:"Ongoing — do not stop unless his cardiologist says so.",
+      common:"Mild stomach upset, easier bruising.",
+      callDoc:"Black or tarry stools, vomiting blood or 'coffee grounds,' unusual bleeding that won't stop, ringing in the ears."
+    }
+  },
+  {
+    id:"carv", name:"Carvedilol", brand:"Coreg", strength:"3.125 mg tablet",
+    purpose:"Blood pressure & heart-rate control",
+    doses:function(n){ return {morning:1, bedtime:1}; },
+    details:{
+      why:"A beta-blocker. Slows the heart, lowers blood pressure, reduces strain on the healing heart, and lowers the risk of rhythm problems after surgery.",
+      how:"1 tablet in the morning and 1 at bedtime, WITH FOOD or milk (food slows absorption and prevents dizziness). Stand up slowly. Never stop it suddenly — the dose must be tapered by a doctor.",
+      duration:"Ongoing — continued at follow-up unless the doctor changes it.",
+      common:"Dizziness, feeling very tired (usually improves over 1–2 weeks), slow pulse.",
+      callDoc:"Fainting, pulse that feels very slow, wheezing or trouble breathing, swelling or rapid weight gain, cold or painful hands and feet."
+    }
+  },
+  {
+    id:"clop", name:"Clopidogrel", brand:"Plavix", strength:"75 mg tablet",
+    purpose:"Blood thinner — partner to aspirin",
+    doses:function(n){ return {morning:1}; },
+    details:{
+      why:"A second anti-platelet 'blood thinner' that works with aspirin to keep the grafts open during the first months of healing. It is short-term — the cardiologist will decide when to stop it (often up to 12 months).",
+      how:"1 tablet every morning, with or without food. Do not stop it — or the aspirin — without talking to the cardiologist. Tell every doctor and dentist he is taking it before any procedure.",
+      duration:"Short-term (typically several months to a year) — his cardiologist sets the stop date.",
+      common:"Easier bruising, mild stomach upset.",
+      callDoc:"Black or tarry stools, blood in urine, unusual bleeding or bruising, vomiting blood."
+    }
+  },
+  {
+    id:"iron", name:"Iron", brand:"Ferrous Sulfate", strength:"325 mg tablet (65 mg iron)",
+    purpose:"Rebuilds blood after surgery",
+    everyOther:true,
+    doses:function(n){ if(n<=42 && n%2===1) return {noon:1}; return null; },
+    endDay:42, endNote:"6-week course finished — can stop unless the doctor says otherwise.",
+    details:{
+      why:"Surgery causes blood loss; iron helps the body rebuild red blood cells. Taking it every OTHER day is intentional — the body actually absorbs iron better that way.",
+      how:"1 tablet every other day around midday. Best on an empty stomach (1 hour before or 2 hours after a meal) with water or juice — but take it with a little food if it upsets his stomach. Keep it 2 hours away from coffee, tea, milk, cheese, yogurt, eggs, and whole-grain bread. His morning Vitamin C helps iron absorb.",
+      duration:"Every other day for 6 weeks.",
+      common:"Constipation, dark-colored stools (normal with iron — a plain dark color is expected; sticky TAR-like black stools are different and mean call the doctor), stomach cramps.",
+      callDoc:"Severe stomach pain, vomiting, sticky tar-black stools with weakness or dizziness."
+    }
+  },
+  {
+    id:"furo", name:"Furosemide", brand:"Lasix", strength:"20 mg tablet",
+    purpose:"Water pill — removes extra fluid",
+    doses:function(n){ if(n<=7) return {morning:1}; return null; },
+    endDay:7, endNote:"7-day course finished July 26.",
+    details:{
+      why:"Surgery and IV fluids leave extra water in the body. This 'water pill' clears it, easing swelling and the heart's workload. He will urinate more — that's the point.",
+      how:"1 tablet each morning (morning, so bathroom trips don't interrupt sleep). Can take with food if it upsets his stomach. Stand up slowly — it can drop blood pressure.",
+      duration:"7 days only (through July 26), together with the potassium pill.",
+      common:"More urination, thirst, dizziness when standing.",
+      callDoc:"Muscle cramps or weakness, confusion, hearing changes, dizziness that doesn't pass, very little urination."
+    }
+  },
+  {
+    id:"los", name:"Losartan", brand:"Cozaar", strength:"25 mg tablet",
+    purpose:"Blood pressure & heart protection",
+    doses:function(n){ if(n>=1) return {morning:1}; return null; },
+    details:{
+      why:"Relaxes blood vessels, lowering blood pressure and reducing the heart's workload while it heals.",
+      how:"1 tablet every morning, with or without food. Avoid salt substitutes (they contain potassium) and NSAIDs like ibuprofen. Stand up slowly.",
+      duration:"Ongoing — reviewed at follow-up visits.",
+      common:"Dizziness, tiredness, back pain.",
+      callDoc:"Swelling of face, lips, or tongue (call 911), fainting, very little urination, rapid weight gain or ankle swelling."
+    }
+  },
+  {
+    id:"kcl", name:"Potassium", brand:"K-Tab / Klor-Con", strength:"10 mEq slow-release tablet",
+    purpose:"Replaces potassium the water pill removes",
+    doses:function(n){ if(n<=7) return {morning:1}; return null; },
+    endDay:7, endNote:"Stops July 26 with the water pill. Don't continue it beyond that without doctor approval.",
+    details:{
+      why:"The water pill flushes out potassium, which the heart needs to keep a steady rhythm. This pill replaces it — always taken alongside the furosemide, and stopped when it stops.",
+      how:"1 tablet each morning WITH A MEAL and a full glass of water. Swallow whole — never crush or chew. Sit upright for a few minutes after taking it.",
+      duration:"7 days only (through July 26).",
+      common:"Mild nausea or stomach discomfort.",
+      callDoc:"Vomiting, black stools, confusion, irregular heartbeat, tingling in hands or feet."
+    }
+  },
+  {
+    id:"rosu", name:"Rosuvastatin", brand:"Crestor", strength:"20 mg tablet",
+    purpose:"Cholesterol — protects the grafts",
+    doses:function(n){ if(n>=1) return {morning:1}; return null; },
+    details:{
+      why:"Lowers LDL ('bad') cholesterol and calms artery inflammation, protecting both his own arteries and the new grafts. Like aspirin, usually lifelong.",
+      how:"1 tablet every morning, with or without food. If he uses an antacid with aluminum/magnesium (like Maalox or Mylanta), take it at least 2 hours AFTER the rosuvastatin.",
+      duration:"Ongoing — do not stop unless the doctor says so.",
+      common:"Headache, mild muscle aches, constipation.",
+      callDoc:"Muscle pain, tenderness, or weakness that is new or won't quit (especially with fever or dark urine), yellow skin or eyes."
+    }
+  },
+  {
+    id:"senna", name:"Senna", brand:"Senokot", strength:"8.6 mg tablets",
+    purpose:"For constipation (common with iron & pain meds)",
+    doses:function(n){ return null; }, alwaysPrn:true,
+    prn:{why:"For constipation — 2 tablets per dose.", limit:"Up to 2 doses (4 tablets) in a day. STOP taking it if stools become loose.", maxPerDay:2, tabsPerDose:2},
+    details:{
+      why:"Pain medicine, iron, and less activity after surgery commonly cause constipation. Straining is hard on a healing chest, so treating it early matters.",
+      how:"2 tablets up to twice a day only when needed. Skip it entirely on days with loose stools.",
+      duration:"As needed.",
+      common:"Stomach cramps.",
+      callDoc:"No bowel movement after several days of use, severe cramping, or diarrhea that doesn't stop after skipping doses."
+    }
+  }
+];
+
+/* ============ SIDE-EFFECT CHECKER DATA ============ */
+var SYMPTOMS = [
+  {id:"dizzy", label:"Dizziness or lightheadedness",
+    culprits:[["Carvedilol","most likely — it slows the heart and lowers blood pressure"],["Furosemide (water pill)","can lower blood pressure and fluids"],["Losartan","lowers blood pressure"],["Amiodarone","can slow the heart"]],
+    mild:"Common in the first weeks. Stand up slowly, sit on the edge of the bed first, and drink fluids as allowed. Mention it at the next appointment.",
+    mod:"Call the doctor or advice nurse today — a dose may need adjusting. Avoid driving until it passes.",
+    severe:"If he faints or nearly faints, call the doctor NOW. If he is fainting with chest pain or trouble breathing, call 911."},
+  {id:"bleed", label:"Unusual bleeding or bruising",
+    culprits:[["Aspirin + Clopidogrel","the two blood thinners make bleeding easier — this is their main side effect"]],
+    mild:"Small bruises and slower-to-stop nicks are expected on blood thinners. Use a soft toothbrush and electric razor. Mention at the next visit.",
+    mod:"Nosebleeds that take a long time to stop, large or spreading bruises: call the doctor today. Do NOT skip doses on your own.",
+    severe:"Bleeding that will not stop, blood in vomit, or blood in urine: call the doctor immediately or go to the ER. Call 911 for heavy bleeding."},
+  {id:"tarry", label:"Black or tar-like stools",
+    culprits:[["Iron","plain dark stools are a NORMAL, harmless effect of iron"],["Aspirin + Clopidogrel","sticky, tar-black stools can mean stomach bleeding"]],
+    mild:"If stools are simply darker since starting iron and he feels fine, this is expected. Keep an eye on it.",
+    mod:"If stools look sticky and tar-like, or dark without iron explaining it, call the doctor today.",
+    severe:"Tar-black stools WITH weakness, dizziness, or stomach pain suggest bleeding: call the doctor immediately or go to the ER."},
+  {id:"stomach", label:"Upset stomach or nausea",
+    culprits:[["Iron","common cause — try taking it with a small snack"],["Potassium","take with a full meal and water"],["Aspirin","take with food"],["Amiodarone","can cause nausea"],["Rosuvastatin","occasionally"]],
+    mild:"Take the stomach-sensitive pills with food (see My Meds for which ones). Usually settles as the body adjusts.",
+    mod:"If nausea keeps him from eating or taking pills, call the doctor or advice nurse today.",
+    severe:"Vomiting blood or 'coffee grounds', or severe pain: go to the ER."},
+  {id:"constip", label:"Constipation",
+    culprits:[["Iron","the most common cause"],["Amiodarone","can contribute"],["Less activity after surgery","also contributes"]],
+    mild:"Use the Senokot as directed (2 tablets, up to twice a day), drink water, walk a little more each day.",
+    mod:"No bowel movement in 3+ days despite Senokot: call the advice nurse. Don't strain — it stresses the healing breastbone.",
+    severe:"Severe pain, bloating, or vomiting with constipation: call the doctor now."},
+  {id:"diarrhea", label:"Diarrhea or loose stools",
+    culprits:[["Senna (Senokot)","STOP the Senokot while stools are loose"],["Amiodarone","possible"],["Rosuvastatin","possible"]],
+    mild:"Hold the Senokot, drink fluids. Should settle in a day or two.",
+    mod:"More than 2 days, or he's getting weak or dizzy: call the doctor — diarrhea plus the water pill can dehydrate him.",
+    severe:"Bloody diarrhea or signs of dehydration (very dizzy, dry mouth, little urine): call the doctor now."},
+  {id:"muscle", label:"Muscle pain, cramps, or weakness",
+    culprits:[["Rosuvastatin","statins can inflame muscles — doctors want to know"],["Furosemide + low potassium","causes cramps, especially in the legs"]],
+    mild:"Mild aches: note when they happen and mention to the doctor. Leg cramps may be potassium-related — make sure the potassium pill isn't being missed.",
+    mod:"New, real muscle pain or weakness without a reason: call the doctor — they may check labs. Don't stop the statin on your own.",
+    severe:"Severe muscle pain with dark (cola-colored) urine or fever: call the doctor immediately — this is urgent."},
+  {id:"tired", label:"Extreme tiredness",
+    culprits:[["Carvedilol","very common in the first 1–2 weeks"],["Amiodarone","can contribute"],["Normal surgical recovery","a big part of it"]],
+    mild:"Expected early on. Encourage short walks and naps as needed. It usually lifts within a couple of weeks.",
+    mod:"Getting worse instead of better, or he can barely stay awake: call the doctor.",
+    severe:"Exhaustion with fainting, confusion, or trouble breathing: call the doctor now / 911 if breathing is hard."},
+  {id:"slowhr", label:"Very slow heartbeat",
+    culprits:[["Carvedilol","slows the heart by design"],["Amiodarone","also slows the heart — together they can overshoot"]],
+    mild:"If he feels fine, note the pulse rate and tell the doctor at the next visit.",
+    mod:"Pulse under about 50 with tiredness or dizziness: call the doctor today before the next dose.",
+    severe:"Pulse under 40, fainting, or severe dizziness: call the doctor NOW or 911."},
+  {id:"fasthr", label:"Fast or irregular heartbeat",
+    culprits:[["The healing heart itself","rhythm flutters (AFib) are common after bypass — exactly what the amiodarone is treating"]],
+    mild:"Brief flutters that settle: note the time and how long they lasted; tell the cardiologist.",
+    mod:"Racing or irregular pulse lasting more than a few minutes: call the doctor or advice nurse today.",
+    severe:"Racing heartbeat with chest pain, trouble breathing, or faintness: call 911."},
+  {id:"headache", label:"Headache",
+    culprits:[["Losartan","possible"],["Rosuvastatin","possible"],["Amiodarone","possible"]],
+    mild:"He may use his scheduled Tylenol (never extra doses beyond the limit). Rest, fluids.",
+    mod:"Frequent or worsening headaches: call the doctor.",
+    severe:"Sudden severe 'worst ever' headache, or headache with vision change or weakness: call 911."},
+  {id:"ears", label:"Ringing in the ears",
+    culprits:[["Aspirin","classic sign the dose is affecting him"],["Furosemide","can affect hearing"]],
+    mild:"Mention it to the doctor at the next contact.",
+    mod:"Persistent ringing or muffled hearing: call the doctor — don't stop the aspirin on your own.",
+    severe:"Sudden hearing loss: call the doctor now."},
+  {id:"swellface", label:"Swelling of face, lips, or tongue",
+    culprits:[["Losartan","rare but serious allergic-type reaction (angioedema)"],["Any medication","allergic reaction possible"]],
+    mild:"Any facial/lip/tongue swelling is NOT mild — treat it as an emergency.",
+    mod:"Any facial/lip/tongue swelling is serious — call 911.",
+    severe:"Call 911 immediately, especially with any trouble breathing or swallowing."},
+  {id:"weight", label:"Rapid weight gain or ankle swelling",
+    culprits:[["Fluid building back up","the heart may need help — this is what the water pill was clearing"],["Carvedilol","can cause fluid retention"]],
+    mild:"Weigh him daily each morning. Gaining more than 2–3 lbs in a day or 5 lbs in a week: call the care team.",
+    mod:"Visible ankle/leg swelling or 3+ lbs overnight: call the doctor today.",
+    severe:"Swelling with shortness of breath, especially lying flat: call the doctor NOW or 911 if breathing is hard."},
+  {id:"breath", label:"New cough or shortness of breath",
+    culprits:[["Amiodarone","rare but important lung side effect — doctors always want to know"],["Fluid buildup","also possible after surgery"]],
+    mild:"A new dry cough: call the advice nurse and mention he takes amiodarone.",
+    mod:"Cough with breathlessness on mild activity: call the doctor today.",
+    severe:"Real trouble breathing, or breathlessness at rest: call 911."},
+  {id:"yellow", label:"Yellow skin or eyes / dark urine",
+    culprits:[["Amiodarone","liver effect"],["Rosuvastatin","liver effect"],["Acetaminophen","liver effect if overused"]],
+    mild:"Any yellowing should be reported — call the doctor today even if he feels fine.",
+    mod:"Call the doctor today. Have the med list ready.",
+    severe:"Yellowing with confusion, severe nausea, or belly pain: go to the ER."},
+  {id:"vision", label:"Vision changes",
+    culprits:[["Amiodarone","can affect the eyes — always report it"]],
+    mild:"Blurry vision or halos: call the doctor and mention amiodarone.",
+    mod:"Call the doctor today.",
+    severe:"Sudden vision loss: call 911 / go to the ER."}
+];
+
+/* ============ STATE ============ */
+var store = {days:{}, prn:{}};
+function loadStore(){
+  try{
+    var raw = localStorage.getItem("gordonMeds_v1");
+    if(raw) store = JSON.parse(raw);
+    if(!store.days) store.days={};
+    if(!store.prn) store.prn={};
+  }catch(e){ store = {days:{}, prn:{}}; }
+}
+function saveStore(){
+  try{ localStorage.setItem("gordonMeds_v1", JSON.stringify(store)); }catch(e){}
+}
+function todayKey(){ return keyFromDate(new Date()); }
+function dayState(){
+  var k = todayKey();
+  if(!store.days[k]) store.days[k] = {};
+  return store.days[k];
+}
+function prnToday(){
+  var k = todayKey();
+  if(!store.prn[k]) store.prn[k] = [];
+  return store.prn[k];
+}
+
+/* ============ SCHEDULE BUILD ============ */
+function regimenFor(dayN){
+  var byWindow = {morning:[], noon:[], evening:[], bedtime:[]};
+  MEDS.forEach(function(m){
+    var d = m.doses(dayN);
+    if(!d) return;
+    Object.keys(d).forEach(function(w){
+      byWindow[w].push({med:m, tabs:d[w]});
+    });
+  });
+  return byWindow;
+}
+function prnMedsFor(dayN){
+  return MEDS.filter(function(m){
+    return m.alwaysPrn || (m.prnAfterDay && dayN > m.prnAfterDay);
+  });
+}
+
+/* ============ RENDER: TODAY ============ */
+function currentWindowId(hour){
+  var cur = null;
+  WINDOWS.forEach(function(w){ if(hour >= w.start && hour < w.missedAfter) cur = w.id; });
+  return cur;
+}
+function renderToday(){
+  var now = new Date();
+  var dayN = daysSinceDay1(todayKey());
+  var reg = regimenFor(dayN);
+  var st = dayState();
+  var hour = now.getHours() + now.getMinutes()/60;
+  var curWin = currentWindowId(hour);
+
+  document.getElementById("hdrDate").textContent = prettyDate(now);
+
+  /* banner */
+  var missed = [];
+  WINDOWS.forEach(function(w){
+    if(hour >= w.missedAfter){
+      reg[w.id].forEach(function(item){
+        if(!st[item.med.id+"_"+w.id]) missed.push({win:w, item:item});
+      });
+    }
+  });
+  var totalDue=0, totalTaken=0;
+  WINDOWS.forEach(function(w){
+    reg[w.id].forEach(function(item){
+      totalDue++;
+      if(st[item.med.id+"_"+w.id]) totalTaken++;
+    });
+  });
+  var bEl = document.getElementById("banner");
+  if(missed.length){
+    var lis = missed.map(function(m){
+      return "<li>"+m.item.med.name+" ("+m.win.label+")</li>";
+    }).join("");
+    bEl.innerHTML = '<div class="banner warn" role="alert"><b>&#9888;&#65039; Not marked as taken yet:</b><ul>'+lis+'</ul>'+
+      '<div style="margin-top:8px; font-weight:600;">If they were taken, tap them below to check them off. If truly missed, take as soon as remembered &mdash; but never double up. Unsure? Call the pharmacy or advice nurse.</div></div>';
+  } else if(totalDue>0 && totalTaken===totalDue){
+    bEl.innerHTML = '<div class="banner good">&#10003; All '+totalDue+' of today\'s doses are done. Great job!</div>';
+  } else {
+    bEl.innerHTML = '<div class="banner good" style="background:#eef3f7; color:#33526b; border-color:#d4e0ea;">'+totalTaken+' of '+totalDue+' doses taken so far today.</div>';
+  }
+
+  /* schedule sections */
+  var html = "";
+  WINDOWS.forEach(function(w){
+    var items = reg[w.id];
+    if(!items.length) return;
+    html += '<div class="timeblock"><h2>'+w.label+' <span style="font-weight:500; text-transform:none; letter-spacing:0;">'+w.hint+'</span>'+
+      (curWin===w.id ? ' <span class="now">NOW</span>' : '')+'</h2>';
+    items.forEach(function(item){
+      var m = item.med;
+      var key = m.id+"_"+w.id;
+      var taken = !!st[key];
+      var phaseNote = (m.id==="amio") ? '<div class="note">'+m.phase(dayN)+'</div>' : "";
+      var foodNote = "";
+      if(m.id==="carv"||m.id==="kcl") foodNote = '<div class="note">Take with food</div>';
+      if(m.id==="iron") foodNote = '<div class="note">Every other day &middot; away from meals, coffee &amp; dairy</div>';
+      html += '<div class="med'+(taken?" taken":"")+'">'+
+        '<button class="take" onclick="toggleDose(\''+key+'\')" aria-pressed="'+taken+'">'+
+          '<span class="box">'+(taken?"&#10003;":"")+'</span>'+
+          '<span class="info">'+
+            '<span class="name">'+m.name+' <small>('+m.brand+')</small></span>'+
+            '<div class="dose">'+item.tabs+(item.tabs>1?" tablets":" tablet")+' &middot; '+m.strength+' &middot; '+m.purpose+'</div>'+
+            phaseNote + foodNote +
+          '</span>'+
+        '</button></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById("schedule").innerHTML = html;
+
+  /* PRN area */
+  var prnList = prnMedsFor(dayN);
+  var log = prnToday();
+  var ph = "";
+  if(prnList.length){
+    ph += '<div class="timeblock"><h2>Only if needed</h2>';
+    prnList.forEach(function(m){
+      var taken = log.filter(function(e){ return e.id===m.id; });
+      var atMax = taken.length >= m.prn.maxPerDay;
+      ph += '<div class="prn"><div class="name">'+m.name+' <small style="color:var(--ink-soft); font-weight:600;">('+m.brand+')</small></div>'+
+        '<div class="why">'+m.prn.why+' '+m.prn.limit+'</div>'+
+        '<div class="row">'+
+        (atMax
+          ? '<button disabled style="background:#c3ccd4;">Daily limit reached</button>'
+          : '<button onclick="takePrn(\''+m.id+'\')">Take '+m.prn.tabsPerDose+' tablets now</button>')+
+        '<span class="count">'+(taken.length ? "Taken "+taken.length+"&times; today ("+taken.map(function(e){return e.time;}).join(", ")+")" : "Not taken today")+'</span>'+
+        '</div></div>';
+    });
+    ph += '</div>';
+  }
+  document.getElementById("prnArea").innerHTML = ph;
+}
+function toggleDose(key){
+  var st = dayState();
+  st[key] = !st[key];
+  saveStore();
+  renderToday();
+}
+function takePrn(id){
+  var now = new Date();
+  var hh = now.getHours(), mm = String(now.getMinutes()).padStart(2,"0");
+  var ampm = hh>=12?"PM":"AM"; var h12 = hh%12===0?12:hh%12;
+  prnToday().push({id:id, time:h12+":"+mm+" "+ampm});
+  saveStore();
+  renderToday();
+}
+
+/* ============ RENDER: SIDE EFFECTS ============ */
+var sideStep = {sym:null, sev:null};
+function renderSide(){
+  var el = document.getElementById("sideArea");
+  if(!sideStep.sym){
+    el.innerHTML = '<p class="allday-note">What is he feeling? Tap a symptom:</p>'+
+      SYMPTOMS.map(function(s){
+        return '<button class="sympt" onclick="pickSym(\''+s.id+'\')">'+s.label+'</button>';
+      }).join("");
+    return;
+  }
+  var s = SYMPTOMS.find(function(x){ return x.id===sideStep.sym; });
+  if(!sideStep.sev){
+    el.innerHTML = '<button class="backbtn" onclick="resetSide()">&#8592; Back to symptoms</button>'+
+      '<div class="sev-wrap"><h3>'+s.label+' &mdash; how bad is it?</h3>'+
+      '<button class="sev mild" onclick="pickSev(\'mild\')">Mild<small>Noticeable, but he can go about his day</small></button>'+
+      '<button class="sev mod" onclick="pickSev(\'mod\')">Bothersome<small>Interfering with eating, sleeping, or moving around</small></button>'+
+      '<button class="sev severe" onclick="pickSev(\'severe\')">Severe<small>Frightening, sudden, or getting worse fast</small></button>'+
+      '</div>';
+    return;
+  }
+  var sevClass = sideStep.sev;
+  var advice = sevClass==="mild" ? s.mild : (sevClass==="mod" ? s.mod : s.severe);
+  var sevLabel = sevClass==="mild" ? "Mild" : (sevClass==="mod" ? "Bothersome" : "Severe");
+  el.innerHTML = '<button class="backbtn" onclick="resetSide()">&#8592; Check another symptom</button>'+
+    '<div class="result"><h3>'+s.label+'</h3>'+
+    '<div class="advice '+sevClass+'">'+sevLabel+': '+advice+'</div>'+
+    '<h4 style="margin:12px 0 4px; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--brand);">Most likely related to</h4>'+
+    '<ul>'+s.culprits.map(function(c){
+      return '<li><b>'+c[0]+'</b><span>'+c[1]+'</span></li>';
+    }).join("")+'</ul>'+
+    '<p style="font-size:.85rem; color:var(--ink-soft); margin-top:10px;">Never stop a heart medication without talking to the care team &mdash; especially the blood thinners, carvedilol, and amiodarone.</p>'+
+    '</div>';
+}
+function pickSym(id){ sideStep.sym=id; sideStep.sev=null; renderSide(); window.scrollTo(0,0); }
+function pickSev(sev){ sideStep.sev=sev; renderSide(); window.scrollTo(0,0); }
+function resetSide(){ sideStep={sym:null, sev:null}; renderSide(); window.scrollTo(0,0); }
+
+/* ============ RENDER: MY MEDS ============ */
+function renderMeds(){
+  var dayN = daysSinceDay1(todayKey());
+  var active=[], finished=[];
+  MEDS.forEach(function(m){
+    if(m.endDay && dayN > m.endDay) finished.push(m); else active.push(m);
+  });
+  function card(m, isDone){
+    var d = m.details;
+    return '<details class="medinfo'+(isDone?" finished":"")+'">'+
+      '<summary>'+
+        '<span>'+m.name+' <small style="color:var(--ink-soft); font-weight:600;">('+m.brand+')</small>'+
+        '<span class="sums">'+m.strength+' &middot; '+m.purpose+'</span></span>'+
+        '<span class="chev">&#9654;</span>'+
+      '</summary>'+
+      '<div class="medbody">'+
+        (isDone && m.endNote ? '<div class="pill-note" style="margin-top:12px;">&#10003; '+m.endNote+'</div>' : '')+
+        '<h4>Why he takes it</h4><p>'+d.why+'</p>'+
+        '<h4>How to take it</h4><p>'+d.how+'</p>'+
+        '<h4>How long</h4><p>'+d.duration+'</p>'+
+        '<h4>Common side effects</h4><p>'+d.common+'</p>'+
+        '<h4>Call the doctor if</h4><div class="flag">'+d.callDoc+'</div>'+
+      '</div></details>';
+  }
+  var html = active.map(function(m){ return card(m,false); }).join("");
+  if(finished.length){
+    html += '<div class="finished-h">Finished courses</div>' +
+      finished.map(function(m){ return card(m,true); }).join("");
+  }
+  document.getElementById("medsArea").innerHTML = html;
+}
+
+/* ============ NAV & LIFECYCLE ============ */
+function showScreen(id){
+  ["today","side","meds"].forEach(function(s){
+    document.getElementById("screen-"+s).classList.toggle("active", s===id);
+    document.getElementById("nav-"+s).classList.toggle("active", s===id);
+  });
+  window.scrollTo(0,0);
+}
+var lastRenderedDay = null;
+function refresh(){
+  var tk = todayKey();
+  if(tk !== lastRenderedDay){ lastRenderedDay = tk; renderMeds(); }
+  renderToday();
+}
+function init(){
+  loadStore();
+  renderMeds();
+  renderSide();
+  refresh();
+  setInterval(refresh, 60000); // re-check every minute (handles midnight reset & missed-window banners)
+  document.addEventListener("visibilitychange", function(){
+    if(!document.hidden) refresh();
+  });
+}
+if(typeof window !== "undefined" && typeof document !== "undefined"){ init(); }
+</script>
+</body>
+</html>
